@@ -276,3 +276,88 @@ dialog::backdrop { background: #00000066; }
   .card::before, .metric::before, .scenario::before { display: none; }
   .card, .review-list .card { break-inside: avoid; }
 }
+
+
+/* Everyday Blue v0.3 — consistent typography and interaction tokens.
+   Adopt proven product-UI principles, not a third-party product's visual identity. */
+:root {
+  --ink: #323232;
+  --body: #595959;
+  --muted: #595959;
+  --placeholder: #737373;
+  --input-border: #8C8C8C;
+  --space-7: 48px;
+  --font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Arial, Meiryo, "Yu Gothic", sans-serif;
+  --font-caption: 13px;
+  --font-body: 16px;
+  --font-dense: 14px;
+  --font-heading: 24px;
+  --leading: 1.5;
+  --radius-button: 8px;
+  --radius-field: 4px;
+}
+body { color: var(--body); font: var(--font-body)/var(--leading) var(--font); letter-spacing: normal; }
+h1, h2, h3, h4 { color: var(--ink); font-weight: 500; line-height: var(--leading); letter-spacing: normal; overflow-wrap: break-word; }
+h1 { font-size: var(--font-heading); }
+h2 { font-size: 16px; }
+h3 { font-size: 14px; }
+.brand strong { color: var(--ink); font-weight: 600; letter-spacing: normal; }
+.eyebrow, .intro-head p, .year-sub, .field label, .field>span:first-child, .goal-fields label,
+.goal-fields textarea, .metric span, .subtle, .note, .side-bottom p, footer { line-height: var(--leading); }
+button { border-radius: var(--radius-button); font-size: var(--font-dense); line-height: 1.5; font-weight: 500; min-height: 36px; padding: var(--space-2) var(--space-3); }
+input, select, textarea {
+  background: #FFFFFF;
+  color: var(--ink);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-field);
+  padding: var(--space-2) var(--space-3);
+  font-weight: 400;
+  line-height: var(--leading);
+}
+.theme-card input, .goal-fields textarea { background: #FFFFFF; border-color: var(--input-border); }
+input::placeholder, textarea::placeholder { color: var(--placeholder); opacity: 1; font-weight: 400; }
+.item-col input, .theme-card input { font-weight: 400; }
+.item-col .delete, .text-button { min-height: 36px; }
+.mast { gap: var(--space-4); padding-inline: var(--space-5); }
+.sidebar { gap: var(--space-3); }
+main { padding: var(--space-5) var(--space-6) var(--space-3); }
+.intro-head { gap: var(--space-3); margin-bottom: var(--space-5); }
+.intro-head p { margin-top: var(--space-2); }
+.card-head { gap: var(--space-3); margin-bottom: var(--space-4); }
+.card, .review-list .card { padding-block: var(--space-4) var(--space-5); }
+.theme-card { padding-block: 0 var(--space-5); }
+.matrix-card { padding: 0; }
+.matrix-card .card-head { padding-top: var(--space-4); }
+.field, .goal-fields { gap: var(--space-2); }
+.matrix th, .matrix td { padding: var(--space-3); }
+.metric strong { color: var(--ink); font-weight: 600; letter-spacing: normal; }
+.review-list, .review-summary { gap: var(--space-4); }
+.sim-layout, .scenarios { gap: var(--space-5); }
+.scenario { padding-block: var(--space-4); }
+dialog { padding: var(--space-5); }
+@media (max-width:1050px) {
+  main { padding: var(--space-5) var(--space-4) var(--space-3); }
+}
+@media (max-width:900px) {
+  .mast { padding: var(--space-3) var(--space-4); }
+}
+@media (max-width:720px) {
+  .mast { gap: var(--space-2); padding: var(--space-3) var(--space-4); }
+  main { padding: var(--space-4); }
+  h1 { font-size: 20px; }
+  h2 { font-size: 16px; }
+  h3 { font-size: 14px; }
+  button, .mast-right button, .item-col .delete, .text-button { min-height: 44px; }
+  input, select, textarea, .goal-fields textarea, .item-col input, .goal-fields .rank { font-size: 16px; }
+  .card, .review-list .card { padding-block: var(--space-3) var(--space-4); }
+  .theme-card { padding-block: 0 var(--space-4); }
+  .matrix-card { padding: 0; }
+  .matrix-card .card-head { padding-top: var(--space-3); }
+  .review-summary, .review-list, .sim-layout, .scenarios { gap: var(--space-4); }
+  dialog { padding: var(--space-4); }
+}
+@media print {
+  main { padding: 0; }
+  .matrix th, .matrix td { padding: 4px; }
+  .goal-fields textarea, .item-col input { font-size: 13px; }
+}
