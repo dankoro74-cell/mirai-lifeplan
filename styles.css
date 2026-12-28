@@ -260,3 +260,34 @@ dialog::backdrop { background: rgba(20,50,120,.36); }
   textarea { border: 0; min-height: 0; overflow: visible; }
   .matrix .item-col { position: static; width: auto; }
 }
+
+/* Guided planning, next actions, quarterly notes, and event comparison */
+.start-card { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+.start-card p { margin-top:4px; }
+.action-list { margin:0; padding:0; list-style:none; counter-reset:action; }
+.action-list li { counter-increment:action; display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); align-items:flex-start; }
+.action-list li:first-child { padding-top:0; }
+.action-list li:last-child { padding-bottom:0; border-bottom:0; }
+.action-list li::before { content:counter(action); flex:0 0 28px; height:28px; background:var(--soft); color:var(--primary-dark); border-radius:50%; display:grid; place-items:center; font-weight:700; }
+.action-list strong { color:var(--ink); }
+.action-list p { white-space:pre-wrap; overflow-wrap:anywhere; margin-top:4px; }
+.guide-topics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.guide-option { display:flex; align-items:center; gap:8px; border:1px solid var(--input-border); border-radius:var(--radius-base); padding:12px; cursor:pointer; }
+.guide-option:has(input:checked) { background:var(--soft); border-color:var(--primary); }
+.guide-option small { display:block; color:var(--muted); }
+.guide-buttons { display:flex; flex-wrap:wrap; gap:8px; }
+.draft-preview section { border-bottom:1px solid var(--border); padding:12px 0; overflow-wrap:anywhere; }
+.draft-preview section:first-child { padding-top:0; }
+.draft-preview section p { white-space:pre-wrap; margin-top:4px; }
+.draft-preview details { margin-top:8px; }
+summary { color:var(--primary-dark); cursor:pointer; padding:8px 0; font-weight:700; }
+.quarterly details { border-top:1px solid var(--border); padding:4px 0; }
+.quarterly details .review-form { padding:8px 0 12px; }
+.scenario-events { display:flex; flex-direction:column; gap:8px; margin:16px 0; }
+.life-event { border:1px solid var(--border); border-radius:var(--radius-base); padding:8px 12px; }
+.life-event summary { overflow-wrap:anywhere; }
+.life-event .text-button { margin-top:8px; }
+.event-add { display:flex; gap:8px; }
+.event-add select { min-width:0; flex:1; }
+@media (max-width:768px) { .start-card { align-items:stretch; flex-direction:column; } .guide-topics { grid-template-columns:1fr; } }
+@media print { .start-card { display:none; } }
