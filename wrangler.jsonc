@@ -1,5 +1,5 @@
 {
-  "name": "mirai-lifeplan-staging",
+  "name": "mirai-lifeplan",
   "main": "worker.mjs",
   "compatibility_date": "2026-12-28",
   "workers_dev": true,
@@ -9,5 +9,7 @@
     "binding": "ASSETS",
     "run_worker_first": true
   },
-  "observability": { "enabled": false }
+  "observability": {
+    "enabled": false
+  }
 }
