@@ -1,4 +1,7 @@
 import {horizons,categories,statuses,blankRow,blankYear,sample,newYear,timeResources,simulate,reviewCounts,validateBackup} from './model.mjs';
+import {createCloud} from './cloud.mjs';
+const cloud=createCloud();
+let cloudActive=false, cloudRevision=null, cloudDirty=false, localState=null, busy=false;
 const $=id=>document.getElementById(id),q=s=>document.querySelector(s),num=v=>Number(v),fmt=n=>new Intl.NumberFormat('ja-JP',{maximumFractionDigits:1}).format(n),money=n=>fmt(n)+'万円';
 const KEY='mirai-lifeplan-v1', colors=['#4f728a','#14837a','#c48743'];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -6,7 +9,7 @@ let state=sample(),tab='plan',chartObserver;
 try{const raw=localStorage.getItem(KEY);if(raw)state=validateBackup(JSON.parse(raw));}catch{showAlert('保存データを読み込めませんでした。架空のデモを表示しています。以前のバックアップがあれば読み込めます。');}
 const plan=()=>state.years[state.selected];
 function showAlert(s){$('alert').textContent=s;$('alert').hidden=!s}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));$('save-status').textContent='この端末に保存済み';}catch{$('save-status').textContent='保存できません';showAlert('このブラウザへの保存に失敗しました。バックアップを取得してください。')}}
+function persist(){if(cloudActive){cloudDirty=true;$('save-status').textContent='クラウド未保存';return}try{localStorage.setItem(KEY,JSON.stringify(state));$('save-status').textContent='この端末に保存済み';}catch{$('save-status').textContent='保存できません';showAlert('このブラウザへの保存に失敗しました。バックアップを取得してください。')}}
 function header(){const p=plan();$('year').innerHTML=Object.keys(state.years).map(Number).sort((a,b)=>b-a).map(y=>'<option value="'+y+'" '+(p.year===y?'selected':'')+'>'+y+'年</option>').join('');$('year-age').textContent=(p.year-1)+'年時点 '+p.baseAge+'歳';$('intro').innerHTML= '<div class="intro-head"><div><div class="eyebrow">'+p.year+'年のライフプラン</div><h1>'+({plan:'ありたい未来を、毎年の行動に。',review:'一年を振り返り、次の選択につなげる。',sim:'未来の余白を、数字で考える。'}[tab])+'</h1><p>'+({plan:'個人・家庭・会社の3つの領域で、1年後から20年後までのありたい姿と行動計画を整理します。',review:'今年の目標と実績を並べ、気づいたことを記録しましょう。過去の計画は年度ごとに残ります。',sim:'残りの時間資源と、選択による将来の家計収支の変化を、入力した前提から試算します。'}[tab])+'</p></div><div class="intro-actions">'+(p.demo?'<span class="demo-pill">架空の記入例</span><button id="clear-demo" class="quiet">空の計画から始める</button>':'')+'</div></div>';if($('clear-demo'))$('clear-demo').onclick=()=>{if(confirm('この年度の架空の記入例を空白の計画にします。現在の入力・振り返りも消えます。続けますか？')){state.years[p.year]=blankYear(p.year,p.baseAge);persist();render()}}}
 function render(){header();for(const t of ['plan','review','sim']){$(t+'-view').hidden=t!==tab;const b=q('[data-tab="'+t+'"]');b.classList.toggle('active',t===tab);b.setAttribute('aria-current',t===tab?'page':'false')};if(chartObserver){chartObserver.disconnect();chartObserver=null}if(tab==='plan')renderPlan();else if(tab==='review')renderReview();else renderSim()}
 function field(label,value,attrs='',type='text'){return '<label class="field"><span>'+esc(label)+'</span><input type="'+type+'" '+attrs+' value="'+esc(value)+'"></label>'}
@@ -44,4 +47,32 @@ $('year').onchange=e=>{state.selected=Number(e.target.value);persist();render();
 $('backup').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mirai-lifeplan-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 $('import').onclick=()=>$('file').click();$('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>5_000_000)throw Error('バックアップファイルは5MB以内を選択してください。');const next=validateBackup(JSON.parse(await file.text()));if(confirm('現在の端末の記録を、このバックアップの記録で置き換えます。先に必要なバックアップを保存してください。置き換えますか？')){state=next;persist();render();showAlert('')} }catch(e){showAlert(e.message)}finally{$('file').value=''}};
 $('copy-ai').onclick=()=>{const p=plan(),text=['以下は私のライフプランの下書きです。人生の選択肢を整理するコーチとして、私の価値観を尊重して、目標の具体化・実行可能な行動・振り返りの問いを提案してください。個人情報や機密情報は要求しないでください。金融・税務・法務の判断、病気の診断、将来の予測・保証はしないでください。金額や事実は補わず、不明点は質問してください。',p.year+'年のテーマ：'+p.theme,'基準年齢：'+p.baseAge+'歳',...p.rows.map(r=>'【'+r.category+' / '+r.name+'】\n'+horizons.map(h=>h+'年後：'+r.goals[h].vision+'｜行動：'+r.goals[h].action).join('\n')+'\n実績：'+r.review.actual+'｜学び：'+r.review.learning+'｜次の行動：'+r.review.next),'今年の総括：'+p.summary,'次年度のテーマ：'+p.nextTheme].join('\n\n');dialog('AI相談用メモ','<p>必要な箇所だけコピーして、お使いのAIチャットに貼り付けてください。このサイトはAIへの送信や分析を自動実行しません。個人情報・機密情報は共有前に削除してください。</p><textarea id="ai-text" aria-label="AI相談用メモ">'+esc(text)+'</textarea><button id="copy-text" class="primary">メモをコピー</button><p id="copy-result" role="status" class="subtle"></p>');$('copy-text').onclick=async()=>{try{await navigator.clipboard.writeText($('ai-text').value);$('copy-result').textContent='コピーしました。お好きなAIチャットに貼り付けてください。'}catch{$('ai-text').select();$('copy-result').textContent='テキストを選択しました。手動でコピーしてください。'}}};
+function cloudStatus(message){const el=$('cloud-result');if(el)el.textContent=message}
+function updateCloudLabel(){$('cloud-account').textContent=cloudActive?'クラウド管理':'クラウド検証';$('save-status').textContent=cloudActive?(cloudDirty?'クラウド未保存':'クラウド保存済み'):'この端末の記録'}
+function blankCloudState(){const y=new Date().getFullYear()+1;return {schema:1,selected:y,years:{[y]:blankYear(y,32)}}}
+async function runCloud(fn){
+ if(busy)return;
+ busy=true;
+ const controls=[...$('dialog-body').querySelectorAll('button,input')];controls.forEach(el=>el.disabled=true);
+ try{await fn()}catch(e){cloudStatus(e.message)}finally{busy=false;controls.forEach(el=>el.disabled=false)}
+}
+function accountDialog(){
+ if(busy)return;
+ if(!cloudActive){
+  dialog('クラウド検証ログイン','<p>招待済みアカウント専用です。検証中は架空のデータのみ使用してください。端末の記録とは分離して表示します。</p><form id="cloud-form"><label class="field"><span>メールアドレス</span><input id="cloud-email" type="email" autocomplete="username" required></label><label class="field"><span>パスワード</span><input id="cloud-password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">ログイン</button></form><p class="subtle" id="cloud-result" role="status"></p>');
+  $('cloud-form').onsubmit=e=>{e.preventDefault();runCloud(async()=>{
+   const email=$('cloud-email').value.trim(),passwordEl=$('cloud-password'),password=passwordEl.value;passwordEl.value='';
+   try{await cloud.signIn(email,password);const remote=await cloud.load();localState=state;state=remote?remote.payload:blankCloudState();cloudRevision=remote?.revision??null;cloudActive=true;cloudDirty=!remote;updateCloudLabel();$('dialog').close();render()}catch(e){cloud.clear();throw e}
+  })};
+ }else{
+  dialog('クラウド管理','<p>ログイン中の編集内容はこの端末には自動保存されません。明示的にクラウドへ保存してください。保存先は自分のアカウントのみです。</p><p class="subtle">'+(cloudRevision===null?'まだクラウドに記録がありません。':'更新番号：'+cloudRevision)+'</p><div class="cloud-buttons"><button id="cloud-save" class="primary">クラウドへ保存</button><button id="cloud-load" class="quiet">クラウドから再読み込み</button><button id="cloud-logout" class="quiet">ログアウト</button></div><p class="subtle" id="cloud-result" role="status"></p>');
+  $('cloud-save').onclick=()=>{if(!confirm('現在表示しているライフプラン全体をSupabaseに保存します。検証には架空の情報を使っていますか？'))return;runCloud(async()=>{const saved=await cloud.save(state,cloudRevision);cloudRevision=saved.revision;cloudDirty=false;updateCloudLabel();cloudStatus('クラウドに保存しました。更新番号：'+cloudRevision)})};
+  $('cloud-load').onclick=()=>{if(cloudDirty&&!confirm('未保存の編集を破棄して、保存済みの記録を読み込みますか？'))return;runCloud(async()=>{const remote=await cloud.load();state=remote?remote.payload:blankCloudState();cloudRevision=remote?.revision??null;cloudDirty=!remote;updateCloudLabel();render();cloudStatus(remote?'保存済みのライフプランを読み込みました。':'保存済みのデータはまだありません。')})};
+  $('cloud-logout').onclick=()=>{if(cloudDirty&&!confirm('未保存の編集を破棄してログアウトしますか？'))return;runCloud(async()=>{try{await cloud.logout()}finally{cloudActive=false;cloudDirty=false;cloudRevision=null;state=localState;localState=null;updateCloudLabel();$('dialog').close();render()}})};
+ }
+}
+$('cloud-account').onclick=accountDialog;
+$('dialog').addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+$('dialog').querySelector('.dialog-head').onsubmit=e=>{if(busy)e.preventDefault()};
+window.addEventListener('beforeunload',e=>{if(cloudActive&&cloudDirty){e.preventDefault();e.returnValue=''}});
 render();

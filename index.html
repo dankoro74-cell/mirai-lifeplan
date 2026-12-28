@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>ミライの分岐点｜ライフプラン</title><meta name="description" content="1年、3年、10年、20年後のありたい姿と行動計画を立て、毎年見直すライフプラン。"><link rel="stylesheet" href="./styles.css"></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://rhadjxkirvrqrnhlrhvf.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="color-scheme" content="light"><title>ミライの分岐点｜ライフプラン</title><meta name="description" content="1年、3年、10年、20年後のありたい姿と行動計画を立て、毎年見直すライフプラン。"><link rel="stylesheet" href="./styles.css"></head>
 <body><a class="skip" href="#main">メインコンテンツへ</a>
-<header class="mast"><div class="brand"><div class="mark" aria-hidden="true">M<span>.</span></div><div><strong>ミライの分岐点</strong><small>LIFE PLAN JOURNAL</small></div></div><div class="mast-right"><span id="save-status" role="status">この端末に保存</span><button class="quiet" id="backup">バックアップ</button><button class="button primary" id="copy-ai">AI相談用メモ</button></div></header>
+<header class="mast"><div class="brand"><div class="mark" aria-hidden="true">M<span>.</span></div><div><strong>ミライの分岐点</strong><small>LIFE PLAN JOURNAL</small></div></div><div class="mast-right"><span id="save-status" role="status">この端末に保存</span><button class="quiet" id="cloud-account">クラウド検証</button><button class="quiet" id="backup">バックアップ</button><button class="button primary" id="copy-ai">AI相談用メモ</button></div></header>
 <div class="layout">
 <aside class="sidebar"><div class="year-caption">ライフプラン</div><label class="year-select"><span>目標年</span><select id="year"></select></label><div id="year-age" class="year-sub"></div>
 <nav aria-label="メニュー"><button data-tab="plan" class="nav active"><span class="nav-icon" aria-hidden="true">▤</span>未来の目標</button><button data-tab="review" class="nav"><span class="nav-icon" aria-hidden="true">✓</span>年次レビュー</button><button data-tab="sim" class="nav"><span class="nav-icon" aria-hidden="true">▥</span>シミュレーション</button></nav>
 <button class="new-year" id="new-year">＋ 次年度の計画を作成</button>
-<div class="side-bottom"><div class="side-title">プライベートな記録</div><p>入力内容はこのブラウザ内に保存し、サービスには送信しません。共用端末では個人情報を入力せず、データ消去や端末移行に備えバックアップをご利用ください。</p><button class="text-button" id="import">バックアップを読み込む</button><input type="file" id="file" accept=".json,application/json" hidden></div></aside>
+<div class="side-bottom"><div class="side-title">プライベートな記録</div><p>通常はこのブラウザ内に保存します。クラウド検証ではログイン後、保存操作をした場合のみSupabaseに送信します。検証には架空の情報を使ってください。</p><button class="text-button" id="import">バックアップを読み込む</button><input type="file" id="file" accept=".json,application/json" hidden></div></aside>
 <main id="main"><div id="alert" role="alert" hidden></div><section id="intro"></section>
 <section id="plan-view" class="view"></section><section id="review-view" class="view" hidden></section><section id="sim-view" class="view" hidden></section>
-<footer>検証用デモ（無料・非商用） · 家計試算は入力した仮定に基づく概算です。専門的な金融・税務・年金の助言や将来の保証ではありません。</footer></main>
+<footer>クラウド接続検証版（非商用・招待制） · 家計試算は入力した仮定に基づく概算です。専門的な金融・税務・年金の助言や将来の保証ではありません。</footer></main>
 </div>
 <dialog id="dialog"><form method="dialog" class="dialog-head"><h2 id="dialog-title"></h2><button class="quiet" value="cancel" aria-label="閉じる">閉じる</button></form><div id="dialog-body"></div></dialog>
 <script type="module" src="./app.mjs"></script></body></html>
