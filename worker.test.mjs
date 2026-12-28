@@ -22,3 +22,18 @@ test('valid session, non-cacheable responses, forged and rotated session rejecte
  assert.equal((await worker.fetch(req('/app.mjs',{headers:{Cookie:c}}),{...env,PREVIEW_PASSWORD:password+'-rotated'})).status,401);
  assert.equal((await worker.fetch(req('/202612280001_lifeplan_documents.sql',{headers:{Cookie:c}}),env)).status,404);
 });
+
+test('login form sends a same-origin referrer policy without weakening origin validation',async()=>{
+ const start=await worker.fetch(req('/'),env);
+ assert.equal(start.status,401);
+ assert.equal(start.headers.get('Referrer-Policy'),'same-origin');
+ assert.match(start.headers.get('Content-Security-Policy'),/form-action 'self'/);
+ const bad=await login('wrong');assert.equal(bad.status,401);assert.equal(bad.headers.get('Referrer-Policy'),'same-origin');
+ assert.equal((await login(password,'null')).status,403);
+ const noOrigin=await worker.fetch(req('/__preview_login',{method:'POST',body:new URLSearchParams({password})}),env);
+ assert.equal(noOrigin.status,403);
+ const ok=await login(password);assert.equal(ok.status,303);
+ const session=ok.headers.get('Set-Cookie').split(';')[0];
+ const asset=await worker.fetch(req('/index.html',{headers:{Cookie:session}}),env);
+ assert.equal(asset.status,200);assert.equal(asset.headers.get('Referrer-Policy'),'no-referrer');
+});
